@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArchPilot · AI 辅助软件架构分析与决策平台</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <!-- Mermaid CDN (自动降级至内置 SVG 架构图渲染器，确保断网答辩零故障) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">AP</div>
+        <div class="brand-text">
+          <div class="brand-title">ArchPilot</div>
+          <div class="brand-sub">AI + 软件体系结构</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="analysis">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 3 12l9 9 9-9-9-9Z"/>
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <div>
+            <div class="nav-label">架构诊断分析</div>
+            <div class="nav-desc">拓扑生成 · 质量评分 · 风险排查</div>
+          </div>
+        </button>
+
+        <button class="nav-item" data-tab="decision">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18"/>
+              <path d="M5 7h14"/>
+              <path d="M8 21h8"/>
+              <path d="m5 7-2.5 6a3 3 0 0 0 5 0L5 7Z"/>
+              <path d="m19 7-2.5 6a3 3 0 0 0 5 0L19 7Z"/>
+            </svg>
+          </span>
+          <div>
+            <div class="nav-label">架构决策</div>
+            <div class="nav-desc">专家辩论 · ATAM权衡 · ADR导出</div>
+          </div>
+        </button>
+
+        <button class="nav-item" data-tab="evaluation">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 20h18"/>
+              <rect x="5" y="11" width="3.5" height="6" rx="0.8"/>
+              <rect x="10.25" y="7" width="3.5" height="10" rx="0.8"/>
+              <rect x="15.5" y="4" width="3.5" height="13" rx="0.8"/>
+            </svg>
+          </span>
+          <div>
+            <div class="nav-label">效果对比实验</div>
+            <div class="nav-desc">Baseline 对比 · 量化图表导出</div>
+          </div>
+        </button>
+
+        <button class="nav-item" data-tab="knowledge">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M8 7h8"/>
+              <path d="M8 11h6"/>
+            </svg>
+          </span>
+          <div>
+            <div class="nav-label">架构知识库 (RAG)</div>
+            <div class="nav-desc">风格 · 战术 · 反模式 · 方法论</div>
+          </div>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="kb-pill">
+          <span class="dot-green"></span>
+          <span id="sidebar-kb-status">本地知识库就绪</span>
+        </div>
+        <div class="course-tag">SCUT 软件体系结构课程大作业</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" class="btn-sidebar-toggle" title="收起 / 展开侧边目录栏" aria-label="收起或展开侧边目录栏">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="9" y1="4" x2="9" y2="20"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">架构诊断分析</h1>
+            <p id="page-subtitle" class="page-subtitle">
+              基于本地架构知识库 RAG 与 ISO/IEC 25010 质量属性模型，自动生成架构视图、量化评分与反模式诊断
+            </p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="mode-badge" class="mode-badge mode-demo">离线演练模式</span>
+          <button id="btn-open-history" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15.5 14"/>
+            </svg>
+            <span>历史记录</span>
+            <span id="history-count-badge" class="count-pill">0</span>
+          </button>
+          <button id="btn-open-settings" class="btn btn-outline">⚙ 模型 / API 配置</button>
+        </div>
+      </header>
+
+      <!-- ================= TAB 1: ARCHITECTURE ANALYSIS ================= -->
+      <section id="tab-analysis" class="tab-panel active">
+        <div class="card input-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">输入系统需求、现有架构或代码结构</h2>
+              <p class="card-hint">可一键加载内置典型案例，或直接粘贴任意系统描述进行诊断</p>
+            </div>
+            <div class="preset-bar" id="analysis-presets"></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="an-project-name">项目名称</label>
+              <input id="an-project-name" type="text" placeholder="例如：高校高并发在线选课系统" />
+            </div>
+            <div class="form-group">
+              <label for="an-input-type">输入内容类型</label>
+              <select id="an-input-type">
+                <option value="architecture_doc">现有架构方案描述</option>
+                <option value="requirement">业务需求与非功能指标</option>
+                <option value="code_structure">项目目录 / 代码模块结构</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="an-content">系统描述 / 架构现状 / 目录结构</label>
+            <textarea id="an-content" rows="5" placeholder="粘贴您的系统需求、QPS/SLA要求、当前技术架构或目录树..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-run-analysis" class="btn btn-primary">✦ 开始 AI 架构诊断分析</button>
+            <span id="an-status" class="status-text"></span>
+          </div>
+        </div>
+
+        <!-- Analysis Result Container -->
+        <div id="an-result" class="result-stack hidden">
+          <!-- Summary Banner -->
+          <div class="card summary-banner">
+            <div class="summary-top">
+              <div>
+                <span class="tag tag-indigo" id="an-detected-style">识别架构风格</span>
+                <span class="tag tag-slate" id="an-model-used">引擎模式</span>
+              </div>
+              <div class="avg-score-box">
+                <span class="avg-label">综合质量健康度</span>
+                <span id="an-avg-score" class="avg-value">--</span>
+              </div>
+            </div>
+            <p id="an-summary-text" class="summary-body"></p>
+            <div class="kb-hits-row">
+              <span class="kb-hits-label">RAG 命中知识卡片：</span>
+              <div id="an-kb-chips" class="chip-list"></div>
+            </div>
+          </div>
+
+          <!-- Diagram + Radar 2-Column -->
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header-row">
+                <h3 class="card-title">推荐演进架构拓扑图</h3>
+                <button id="btn-copy-mermaid" class="btn btn-sm btn-outline">复制 Mermaid 代码</button>
+              </div>
+              <div id="an-mermaid-container" class="diagram-box"></div>
+              <details class="code-details">
+                <summary>查看 Mermaid 源码</summary>
+                <pre id="an-mermaid-code" class="code-block"></pre>
+              </details>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3 class="card-title">ISO/IEC 25010 五维质量属性雷达图</h3>
+                <span class="card-hint">满分 100 分</span>
+              </div>
+              <div id="an-radar-container" class="chart-box"></div>
+              <div id="an-quality-list" class="quality-list"></div>
+            </div>
+          </div>
+
+          <!-- Risks & Recommendations -->
+          <div class="grid-2-col">
+            <div class="card">
+              <h3 class="card-title">识别的架构风险与反模式</h3>
+              <div id="an-risks-list" class="risk-list"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">分阶段架构演进与重构建议</h3>
+              <ol id="an-rec-list" class="rec-list"></ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: MULTI-AGENT ATAM & ADR DECISION ================= -->
+      <section id="tab-decision" class="tab-panel">
+        <div class="card input-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">业务约束与质量属性优先级设定</h2>
+              <p class="card-hint">调整下方质量属性滑块权重，多智能体委员会将依据 ATAM 方法动态权衡备选方案并生成 ADR</p>
+            </div>
+            <div class="preset-bar" id="decision-presets"></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="dc-project-name">项目名称</label>
+              <input id="dc-project-name" type="text" placeholder="例如：高校高并发在线选课系统" />
+            </div>
+            <div class="form-group">
+              <label for="dc-constraints">团队 / 工期 / 预算等硬约束</label>
+              <input id="dc-constraints" type="text" placeholder="例如：5人团队，3台8C16G主机，6周上线" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dc-context">业务背景与核心挑战</label>
+            <textarea id="dc-context" rows="3" placeholder="描述核心业务场景、流量特征与历史痛点..."></textarea>
+          </div>
+
+          <div class="sliders-box">
+            <div class="sliders-title">质量属性效用权重（1 ~ 10 分）</div>
+            <div class="sliders-grid">
+              <div class="slider-item">
+                <div class="slider-head"><span>⚡ 性能（吞吐/延迟）</span><strong id="val-w-perf">10</strong></div>
+                <input type="range" id="w-perf" min="1" max="10" value="10" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-head"><span>🛡 可用性（SLA/容错）</span><strong id="val-w-avail">9</strong></div>
+                <input type="range" id="w-avail" min="1" max="10" value="9" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-head"><span>📈 可扩展性（弹性演进）</span><strong id="val-w-scale">8</strong></div>
+                <input type="range" id="w-scale" min="1" max="10" value="8" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-head"><span>🔒 安全性（防刷/隔离）</span><strong id="val-w-sec">7</strong></div>
+                <input type="range" id="w-sec" min="1" max="10" value="7" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-head"><span>💰 成本与交付速度</span><strong id="val-w-cost">8</strong></div>
+                <input type="range" id="w-cost" min="1" max="10" value="8" />
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-run-decision" class="btn btn-primary">⚖ 启动多智能体 ATAM 权衡与 ADR 决策</button>
+            <span id="dc-status" class="status-text"></span>
+          </div>
+        </div>
+
+        <!-- Decision Results -->
+        <div id="dc-result" class="result-stack hidden">
+          <!-- Recommended Winner Banner -->
+          <div class="card winner-banner">
+            <div class="winner-badge">★ 决策委员会最终推荐方案</div>
+            <h2 id="dc-recommended-title" class="winner-title"></h2>
+            <p id="dc-summary-text" class="summary-body"></p>
+            <div class="kb-hits-row">
+              <span class="kb-hits-label">参考架构知识与方法论：</span>
+              <div id="dc-kb-chips" class="chip-list"></div>
+            </div>
+          </div>
+
+          <!-- 3 Expert Agents Debate -->
+          <div class="card">
+            <h3 class="card-title">多智能体架构评审委员会观点（Multi-Agent Deliberation）</h3>
+            <div id="dc-agents-grid" class="agents-grid"></div>
+          </div>
+
+          <!-- 3 Candidate Options -->
+          <div class="card">
+            <h3 class="card-title">候选架构方案对比与加权适配度</h3>
+            <div id="dc-candidates-grid" class="candidates-grid"></div>
+          </div>
+
+          <!-- ATAM Tradeoff Matrix -->
+          <div class="card">
+            <div class="card-header-row">
+              <h3 class="card-title">ATAM 质量属性权衡矩阵（含敏感点与权衡点）</h3>
+              <span class="card-hint">Architecture Tradeoff Analysis Method</span>
+            </div>
+            <div class="table-wrap">
+              <table id="dc-atam-table" class="data-table"></table>
+            </div>
+          </div>
+
+          <!-- Standard ADR Document -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3 class="card-title">标准化架构决策记录 (ADR)</h3>
+                <p class="card-hint">可直接归档至项目仓库 docs/adr/ 或附入课程大作业报告</p>
+              </div>
+              <div class="btn-group">
+                <button id="btn-copy-adr" class="btn btn-sm btn-outline">复制 Markdown</button>
+                <button id="btn-download-adr" class="btn btn-sm btn-primary">⬇ 导出 ADR (.md)</button>
+              </div>
+            </div>
+            <div id="dc-adr-preview" class="markdown-preview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: BASELINE VS ARCHPILOT EVALUATION ================= -->
+      <section id="tab-evaluation" class="tab-panel">
+        <div class="card input-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">对比实验：通用大模型直出 (Baseline) vs ArchPilot 工作流</h2>
+              <p class="card-hint">专门用于课程展示“效果怎样”与实验报告定量分析，支持一键导出实验数据 CSV</p>
+            </div>
+            <div class="btn-group">
+              <button id="btn-export-eval-csv" class="btn btn-sm btn-outline hidden">⬇ 导出对比数据 CSV</button>
+            </div>
+          </div>
+
+          <div class="eval-controls">
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+              <label for="ev-case-select">选择基准测试案例</label>
+              <select id="ev-case-select">
+                <option value="course_selection">案例 1：高校高并发在线选课系统（35,000 学生 / 12,000 QPS）</option>
+                <option value="flash_sale">案例 2：电商大促秒杀与订单系统（50,000+ QPS / 99.95% SLA）</option>
+                <option value="saas_ticket">案例 3：中小企业多租户 SaaS 工单平台（6 人团队 / 2 个月 MVP）</option>
+              </select>
+            </div>
+            <button id="btn-run-eval" class="btn btn-primary" style="align-self: flex-end;">📊 运行效果对比评测</button>
+          </div>
+          <span id="ev-status" class="status-text" style="display:block; margin-top:8px;"></span>
+        </div>
+
+        <div id="ev-result" class="result-stack hidden">
+          <!-- KPI Row -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Baseline（通用模型直出）均分</div>
+              <div id="ev-base-avg" class="kpi-value text-slate">--</div>
+            </div>
+            <div class="kpi-card kpi-highlight">
+              <div class="kpi-label">ArchPilot（RAG+ATAM+ADR）均分</div>
+              <div id="ev-arch-avg" class="kpi-value text-indigo">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">综合质量提升幅度</div>
+              <div id="ev-gain-avg" class="kpi-value text-emerald">--</div>
+            </div>
+          </div>
+
+          <!-- Grouped Bar Chart + Time Comparison -->
+          <div class="grid-2-col">
+            <div class="card">
+              <h3 class="card-title">四维度量化评测对比柱状图</h3>
+              <div id="ev-bar-chart" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">效率对比与实验结论</h3>
+              <div id="ev-time-list" class="time-compare-list"></div>
+              <div class="conclusion-box">
+                <div class="conclusion-title">实验结论</div>
+                <p id="ev-conclusion-text"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Metric Table -->
+          <div class="card">
+            <h3 class="card-title">分维度评分与评语明细</h3>
+            <div class="table-wrap">
+              <table id="ev-metrics-table" class="data-table"></table>
+            </div>
+          </div>
+
+          <!-- Output Excerpt Side by Side -->
+          <div class="grid-2-col">
+            <div class="card excerpt-card excerpt-base">
+              <h3 class="card-title">Baseline（直接提问通用大模型）输出特征</h3>
+              <p id="ev-base-excerpt" class="excerpt-text"></p>
+            </div>
+            <div class="card excerpt-card excerpt-arch">
+              <h3 class="card-title">ArchPilot（知识库 + 多智能体 + ATAM）输出特征</h3>
+              <p id="ev-arch-excerpt" class="excerpt-text"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: KNOWLEDGE BASE ================= -->
+      <section id="tab-knowledge" class="tab-panel">
+        <div class="card input-card">
+          <div class="kb-toolbar">
+            <div class="kb-filter-pills" id="kb-filter-pills">
+              <button class="pill active" data-cat="全部">全部</button>
+              <button class="pill" data-cat="架构风格">架构风格</button>
+              <button class="pill" data-cat="质量属性战术">质量属性战术</button>
+              <button class="pill" data-cat="架构反模式">架构反模式</button>
+              <button class="pill" data-cat="决策方法论">决策方法论</button>
+            </div>
+            <input id="kb-search" class="kb-search" type="text" placeholder="搜索关键词，如：缓存、单点、ATAM、多租户..." />
+          </div>
+        </div>
+        <div id="kb-grid" class="kb-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- History Slide-Over Drawer -->
+  <div id="history-drawer-backdrop" class="drawer-backdrop hidden">
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 class="card-title">本地持久化历史记录 (SQLite)</h3>
+          <p class="card-hint">关闭页面或重启服务均不丢失，点击任意记录即可 0 秒还原结果</p>
+        </div>
+        <button id="btn-close-history" class="btn-icon">✕</button>
+      </div>
+
+      <div class="drawer-toolbar">
+        <div class="kb-filter-pills" id="history-filter-pills">
+          <button class="pill active" data-type="all">全部</button>
+          <button class="pill" data-type="analysis">架构诊断</button>
+          <button class="pill" data-type="decision">架构决策</button>
+          <button class="pill" data-type="evaluation">对比实验</button>
+        </div>
+        <button id="btn-clear-history" class="btn btn-sm btn-outline">清空</button>
+      </div>
+
+      <div id="history-list" class="history-list"></div>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h3 class="card-title">大模型 API 与运行模式配置</h3>
+        <button id="btn-close-settings" class="btn-icon">✕</button>
+      </div>
+      <p class="card-hint" style="margin-bottom: 14px;">
+        兼容 DeepSeek、通义千问（DashScope）、硅基流动、OpenAI 或本地 Ollama。不填 API Key 时自动启用高质量离线演练模式（答辩防断网）。
+      </p>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="cfg-demo-mode" />
+          <span>强制启用离线演练模式（不消耗 Token，0 秒响应，适合课堂答辩）</span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-base-url">Base URL（OpenAI 兼容接口）</label>
+        <input id="cfg-base-url" type="text" placeholder="https://api.deepseek.com/v1" />
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-model">模型名称 (Model)</label>
+        <input id="cfg-model" type="text" placeholder="deepseek-chat / qwen-plus / gpt-4o-mini" />
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-api-key">API Key（仅保存在当前浏览器 localStorage，不会写入源码）</label>
+        <input id="cfg-api-key" type="password" placeholder="sk-..." />
+      </div>
+
+      <div class="quick-providers">
+        <span>快捷填充：</span>
+        <button type="button" class="pill" data-provider="deepseek">DeepSeek</button>
+        <button type="button" class="pill" data-provider="qwen">通义千问</button>
+        <button type="button" class="pill" data-provider="siliconflow">硅基流动</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-save-settings" class="btn btn-primary">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
